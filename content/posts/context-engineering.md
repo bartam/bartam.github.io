@@ -25,7 +25,7 @@ Tools like [cmux](https://github.com/manaflow-ai/cmux) are pretty good. But what
 
 So I wrote my own this weekend. I call it [spwn](https://spwn-gg.github.io/spwn/getting-started/introduction/).
 
-![context-manager](/img/context-manager.png)
+![context-manager](/img/context-manager2.png)
 
 Say I'm working on auth. I start a session, point Claude at the auth service, and let it dig around. When it comes back with something solid, I fork off to chase the token flow without losing the thread I was on — the branch shows up right there in the UI, so I'm never guessing which session is which. If the child finds something worth keeping, I pull its response back up to the parent and keep going. The stuff I really want to hold onto goes into a scratchpad, and I can spawn a fresh session seeded from it — grounded in what's actually true instead of whatever the last thread drifted into. Everything's grouped by project, and each session checkpoints the filesystem, so I can rewind and branch without ever committing to my changes.
 
