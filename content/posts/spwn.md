@@ -40,7 +40,7 @@ Every orchestrator has an opinion about how agents should work together. Mine wa
 
 Those opinions are exactly the kind of thing I said in June shouldn't be one-size-fits-all. I didn't want one memory system or one spec format for everyone. And here I was shipping one coordination model for everyone.
 
-So I took them out. The [design note](https://github.com/spwn-gg/spwn/blob/main/design/038-mods-coordination-and-leases.md) that did it says it in one line: **coordination is policy.** Who hears a comment, who owns a part, when work starts, how a question climbs: none of that belongs to spwn. It belongs to whoever sets up the project.
+So I took them out. The design note that did it says it in one line: **coordination is policy.** Who hears a comment, who owns a part, when work starts, how a question climbs: none of that belongs to spwn. It belongs to whoever sets up the project.
 
 ## Version three: a workspace for people and agents
 
@@ -60,4 +60,4 @@ Looking back at the history, the most useful thing I did over and over was delet
 
 The orchestrator was the biggest version of that. It was the right thing to build, because I wouldn't have found the primitives without it. But the thing I actually wanted in June was never a system that runs agents for me. It was a place where I and the agents can look at the same work, argue about it, and change it together, with the rules of how we do that written by me and not by the tool.
 
-That's what I'm building now. It's early, and a lot of it is still moving. If you want to follow along, the code is at [spwn-gg/spwn](https://github.com/spwn-gg/spwn) and the docs are at [ide.spwn.gg](https://ide.spwn.gg). I'd love to hear what you'd build as a mod.
+That's what I'm building now. It's early, and a lot of it is still moving. If you want to follow along, the docs are at [ide.spwn.gg](https://ide.spwn.gg). I'd love to hear what you'd build as a mod.
