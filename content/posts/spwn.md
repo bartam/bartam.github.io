@@ -9,7 +9,7 @@ tags = [
     "spwn",
 ]
 categories = []
-draft = true
+draft = false
 +++
 
 In June I wrote about [my context engineering workflow](/posts/context-engineering/) and a little tool I hacked together one weekend to support it. I called it spwn. I ended that post saying it was a proof of concept, built around the way *I* keep context straight, and that I wasn't sure it would survive contact with anyone else's workflow.
