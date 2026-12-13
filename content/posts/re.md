@@ -82,6 +82,33 @@ On Django, the fast-tracked half has a risky rate of 0.37%, ten times below the 
 
 The cut-off has to be set per repo from its own history, because the score that gives 5% misses is different everywhere. And repos drift. When I set the cut-off on years up to 2023 and applied it to 2024 and 2025, some repos let through more than 5%. So re aims for 2.5% on past data to keep the 5% promise in the future. On Django with the LLM, that still fast-tracks 35% of changes, and 1.4% of the risky ones slipped through.
 
+## How re compares to DRS-OSS
+
+The closest open-source project to re is [DRS-OSS](https://arxiv.org/html/2511.21964v2), from researchers at Concordia and the University of Tennessee. Two of its authors also co-wrote [Meta's paper](https://arxiv.org/abs/2410.06351v1) on using LLMs to score diff risk, so it's a serious reference point.
+
+The interesting part is that we picked the same two ingredients and combined them in opposite ways. Both use the classic history metrics (size, spread, file history, author experience) and an LLM reading the diff. DRS-OSS puts everything into one model: it fine-tunes Llama 3.1 8B on about 85,000 labelled commits, with the metrics turned into tokens in the prompt. re keeps a calibrated statistical model and adds an off-the-shelf LLM verdict as one more input, with no training on the LLM side.
+
+| | DRS-OSS | re |
+|---|---|---|
+| LLM | Llama 3.1 8B, fine-tuned | Groundhog via API, used as-is |
+| Labels | `git blame` guesses on bug fixes, no time limit | Confirmed culprits within a year, `git blame` only where a repo has none |
+| Benchmark | 14 Apache Java projects, 2003-2019 | Django and QEMU, plus flask and pandas never seen in training |
+| Risky share in test | about 19% | 3.9% (Django) |
+| Output | risky or safe, plus confidence | calibrated probability, bucket, fast-track flag |
+| Promise | none | at most 5% of risky changes fast-tracked |
+| Runs on | a GPU per model service | CPU, about $0.00006 per change for the LLM call |
+| ROC-AUC | 0.895 | 0.851 (Django 2023-25) |
+
+It's tempting to line up the headline numbers, but they don't compare. DRS-OSS leads with an F1 of 0.641; re leads with a PR-AUC of 0.248. Precision-based numbers like these rise with the share of risky commits, and the paper's own table implies about 19% of its test commits are risky, five times Django's 3.9%. A model that flags everything gets precision 0.19 on their test set and 0.039 on mine.
+
+ROC-AUC doesn't depend on that share, so it's the fairest single number: 0.895 for DRS-OSS, 0.851 for re. Even that is on different data with different labels. `git blame` labels tend to follow commit size, since big commits touch more lines that later get fixed, which makes them easier to predict. DRS-OSS also trains and tests on the same 14 projects. So I wouldn't say either one beats the other. Nobody has run both on the same dataset yet.
+
+One thing I couldn't make add up: the paper reports catching 31.5% of risky commits by holding back the top 5%. With about 19% of the test set risky, flagging 5% can catch at most about 26%. It may be a reporting slip or a different test set, and I'd welcome a correction.
+
+My guess is that fine-tuning is DRS-OSS's real edge. Meta's paper saw a big jump from risk-aligned fine-tuning, though DRS-OSS doesn't run an ablation to show it. Where re differs is everything around the score: calibrated probabilities, a stated fast-track promise, labels that mean "this actually broke something", tests on repos it never trained on, and no GPU.
+
+The fair comparison is to run both on one dataset with one split and report ROC-AUC, PR-AUC, calibration and catch rate together. The cheapest version is running re on DRS-OSS's Apache benchmark with its date split. That's on my list.
+
 ## What this means for merging faster
 
 This is the part I care about. If half your changes can be fast-tracked with a bounded miss rate, the policy writes itself:
