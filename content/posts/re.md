@@ -9,7 +9,7 @@ tags = [
     "spwn",
 ]
 categories = []
-draft = true
+draft = false
 +++
 
 In my [last post](/posts/spwn/) I wrote about running five or ten agent sessions at once, and how I became the bottleneck reviewing all of them. spwn got better at showing me what needed my attention. It didn't change the fact that every change still waited for a careful review, mine or someone else's.
