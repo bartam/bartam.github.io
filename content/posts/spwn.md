@@ -1,7 +1,7 @@
 +++
 author = "Mark Barta"
 title = "spwn Is Not an Orchestrator Anymore"
-date = "2026-12-13"
+date = "2026-12-01"
 description = "A weekend context manager became an orchestrator for Claude Code, and then I took the orchestration out. What spwn is now."
 tags = [
     "AI Engineering",
@@ -44,7 +44,7 @@ So I took them out. The design note that did it says it in one line: **coordinat
 
 ## Version three: a workspace for people and agents
 
-What's left is closer to an IDE than an orchestrator. The docs moved to [ide.spwn.gg](https://ide.spwn.gg) this week, which says a lot about where my head is.
+What's left is closer to an IDE than an orchestrator. The docs are moving to [ide.spwn.gg](https://ide.spwn.gg), which says a lot about where my head is.
 
 **It's a native app now.** The browser UI is giving way to a desktop app built on GPUI (Zed's UI toolkit), talking to a spwn server. The server can be on your laptop or on a box you SSH into. You still type into the real `claude` TUI in a pane, and it can run Codex and pi too.
 
