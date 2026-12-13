@@ -9,7 +9,7 @@ tags = [
     "spwn",
 ]
 categories = []
-draft = true
+draft = false
 +++
 
 The first time I ran ten agents at once, none of them failed because the model got something wrong. They failed because they were all on my laptop.
