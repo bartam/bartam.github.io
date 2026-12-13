@@ -42,10 +42,12 @@ I started on Django, then checked QEMU (C, hardware emulation, a different team 
 
 | repo | random | diff size | history model | history + LLM |
 |---|---|---|---|---|
-| Django 2021-25 | 0.039 | 0.116 | 0.186 | **0.261** |
-| QEMU | 0.035 | 0.080 | 0.105 | **0.182** |
-| flask (unseen) | 0.033 | 0.166 | 0.239 | not run |
-| pandas (unseen) | 0.116 | 0.230 | 0.336 | not run |
+| Django 2021-25 | 0.039 | 0.116 | 0.179 | **0.248** (2023-25) |
+| QEMU | 0.035 | 0.080 | 0.105 | **0.182** (2023-25) |
+| flask (unseen) | 0.027 | 0.109 | 0.211 | **0.216** |
+| pandas (unseen) | 0.092 | 0.196 | 0.302 | **0.310** |
+
+The combined score needs two closed years of history to train, so on Django and QEMU it starts in 2023. Flask and pandas are labelled from `git blame` guesses, so their numbers are noisier.
 
 Diff size is the baseline everyone reaches for, and it's a decent one. History beats it everywhere, and the LLM verdict on top beats that. On Django, the top 10% of changes by score hold about half of all the risky ones.
 
@@ -65,12 +67,16 @@ Ranking is nice for research. It's not something a team acts on. What a team can
 
 So I turned the problem around. Instead of finding the risky changes, find the ones that are safe to fast-track, with a promise attached: **at most 5% of the risky changes slip into the fast lane.**
 
-| repo | share of changes fast-tracked (5% of risky let through) |
-|---|---|
-| Django | 49% |
-| QEMU | 35% |
-| pandas | 37% |
-| flask | about 60% |
+![Line chart of the share of changes fast-tracked against the share of risky changes let through, for Django, QEMU, flask and pandas. At 5% let through, re fast-tracks 49% of Django, 35% of QEMU, 68% of flask and 41% of pandas changes.](/img/re-fast-track.svg)
+
+| repo | fast-tracked at 2.5% let through | at 5% | at 10% |
+|---|---|---|---|
+| Django | 33% | 49% | 57% |
+| QEMU | 21% | 35% | 44% |
+| flask | 35% | 68% | 73% |
+| pandas | 34% | 41% | 51% |
+
+The chart is the whole trade-off. Each line is a repo. Slide right and you fast-track more of your changes, at the price of letting more risky ones through. The dotted line is what you'd get picking changes at random, and every repo sits far above it.
 
 On Django, the fast-tracked half has a risky rate of 0.37%, ten times below the 3.9% average. Half your changes, a tenth of the risk.
 
