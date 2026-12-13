@@ -1,0 +1,17 @@
+{{ define "hero" }}
+  {{ $name := .Site.Language.Params.Author.name | default .Site.Title }}
+  <h1 class="cp-name">{{ replace $name " " "<br>" | safeHTML }}</h1>
+  <div class="cp-intro">{{ .Content }}</div>
+{{ end }}
+{{ define "main" }}
+  {{ $pages := where .Site.RegularPages "Section" "in" (.Site.Params.mainSections | default (slice "posts")) }}
+  {{ $n := .Site.Params.homepage.showRecentItems | default 5 }}
+  <section class="cp-rows" aria-label="Recent posts">
+    {{ range $i, $p := first $n $pages }}
+      {{ partial "cp/post-row.html" (dict "page" $p "highlight" (eq $i 0)) }}
+    {{ end }}
+  </section>
+  {{ if gt (len $pages) $n }}
+    <p class="cp-more"><a href="{{ "posts/" | relLangURL }}">All posts</a></p>
+  {{ end }}
+{{ end }}

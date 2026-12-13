@@ -1,0 +1,34 @@
+{{ define "hero" }}
+  {{ if eq .Section "posts" }}
+    <p class="cp-meta">
+      {{ range first 3 (.Params.tags | default slice) }}<a class="cp-pill" href="{{ printf "tags/%s/" (urlize .) | relLangURL }}">{{ . }}</a>{{ end }}
+      <span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>, {{ .ReadingTime }} min read</span>
+    </p>
+  {{ end }}
+  <h1 class="cp-post-title">{{ .Title | emojify }}</h1>
+  {{ if eq .Section "posts" }}{{ with .Params.description }}<p class="cp-dek">{{ . | markdownify }}</p>{{ end }}{{ end }}
+{{ end }}
+{{ define "main" }}
+  {{ $toc := and (.Params.showTableOfContents | default (.Site.Params.article.showTableOfContents | default false)) (in .TableOfContents "<ul") }}
+  <article class="cp-article{{ if $toc }} has-toc{{ end }}">
+    {{ if $toc }}
+      <aside class="cp-toc print:hidden">
+        <details open>
+          <summary>Contents</summary>
+          {{ .TableOfContents }}
+        </details>
+      </aside>
+    {{ end }}
+    <div class="cp-col">
+      <div class="cp-body prose">
+        {{ .Content | emojify }}
+      </div>
+      {{ if eq .Section "posts" }}
+        <footer class="cp-article-footer print:hidden">
+          {{ partial "sharing-links.html" . }}
+          {{ partial "article-pagination.html" . }}
+        </footer>
+      {{ end }}
+    </div>
+  </article>
+{{ end }}

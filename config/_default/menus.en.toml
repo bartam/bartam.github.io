@@ -1,5 +1,5 @@
 [[main]]
-  name = "Posts"
+  name = "Writing"
   pageRef = "posts"
   weight = 10
 
@@ -9,6 +9,6 @@
   weight = 20
 
 [[main]]
-  name = "Tags"
-  pageRef = "tags"
+  name = "RSS"
+  url = "/index.xml"
   weight = 30
