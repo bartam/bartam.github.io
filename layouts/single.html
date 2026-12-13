@@ -5,8 +5,12 @@
       <span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>, {{ .ReadingTime }} min read</span>
     </p>
   {{ end }}
-  <h1 class="cp-post-title">{{ .Title | emojify }}</h1>
-  {{ if eq .Section "posts" }}{{ with .Params.description }}<p class="cp-dek">{{ . | markdownify }}</p>{{ end }}{{ end }}
+  {{ if eq .Section "posts" }}
+    <h1 class="cp-post-title">{{ .Title | emojify }}</h1>
+    {{ with .Params.description }}<p class="cp-dek">{{ . | markdownify }}</p>{{ end }}
+  {{ else }}
+    <h1 class="cp-page-title">{{ .Title | emojify }}</h1>
+  {{ end }}
 {{ end }}
 {{ define "main" }}
   {{ $toc := and (.Params.showTableOfContents | default (.Site.Params.article.showTableOfContents | default false)) (in .TableOfContents "<ul") }}

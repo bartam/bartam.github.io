@@ -1,4 +1,5 @@
 {{ define "main" }}
+  {{ with .Params.description }}<p class="cp-list-dek">{{ . | markdownify }}</p>{{ end }}
   {{ with .Content }}<div class="cp-body prose cp-list-intro">{{ . }}</div>{{ end }}
   {{ range (.Paginate (.Pages.GroupByDate "2006")).PageGroups }}
     <h2 class="cp-year">{{ .Key }}</h2>
