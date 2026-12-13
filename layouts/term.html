@@ -1,0 +1,10 @@
+{{ define "main" }}
+  {{ with .Content }}<div class="cp-body prose cp-list-intro">{{ . }}</div>{{ end }}
+  {{ range (.Paginate (.Pages.GroupByDate "2006")).PageGroups }}
+    <h2 class="cp-year">{{ .Key }}</h2>
+    <section class="cp-rows">
+      {{ range .Pages }}{{ partial "cp/post-row.html" (dict "page" .) }}{{ end }}
+    </section>
+  {{ end }}
+  {{ partial "pagination.html" . }}
+{{ end }}

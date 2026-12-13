@@ -1,0 +1,17 @@
+<header class="cp-header print:hidden">
+  <a class="cp-site" href="{{ "" | relLangURL }}" rel="me">{{ .Site.Title }}</a>
+  <nav aria-label="Main">
+    <ul class="cp-nav">
+      {{ range .Site.Menus.main }}
+        <li><a href="{{ .URL }}"{{ if or ($.IsMenuCurrent "main" .) ($.HasMenuCurrent "main" .) }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+      {{ end }}
+      {{ if .Site.Params.enableSearch | default false }}
+        <li>
+          <button id="search-button-cp" class="cp-search" title="{{ i18n "search.open_button_title" }}" aria-label="{{ i18n "search.open_button_title" }}">
+            {{ partial "icon.html" "search" }}
+          </button>
+        </li>
+      {{ end }}
+    </ul>
+  </nav>
+</header>

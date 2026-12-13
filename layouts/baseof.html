@@ -1,0 +1,35 @@
+{{- partial "functions/warnings.html" .Site -}}
+{{- partial "functions/init.html" . -}}
+{{- $kind := "page" -}}
+{{- if .IsHome -}}{{- $kind = "home" -}}{{- else if and .IsPage (eq .Section "posts") -}}{{- $kind = "post" -}}{{- end -}}
+<!doctype html>
+<html
+  lang="{{- site.Language.LanguageCode | default "" -}}"
+  dir="{{- site.Language.LanguageDirection | default "ltr" -}}"
+  class="scroll-smooth"
+  data-default-appearance="light"
+  data-auto-appearance="false"
+>
+  {{- partial "head.html" . -}}
+  <body class="cp cp-{{ $kind }}">
+    <a id="the-top" class="cp-skip" href="#main-content">{{ i18n "nav.skip_to_main" }}</a>
+    <div class="cp-band">
+      <div class="cp-container">
+        {{ partial "cp/header.html" . }}
+        {{ block "hero" . }}
+          <h1 class="cp-page-title">{{ .Title | emojify }}</h1>
+          {{ with .Params.description }}<p class="cp-dek">{{ . | markdownify }}</p>{{ end }}
+        {{ end }}
+      </div>
+    </div>
+    <main id="main-content" class="cp-main">
+      <div class="cp-container">
+        {{ block "main" . }}{{ end }}
+      </div>
+    </main>
+    {{ partial "cp/footer.html" . }}
+    {{ if .Site.Params.enableSearch | default false }}
+      {{- partial "search.html" . -}}
+    {{ end }}
+  </body>
+</html>

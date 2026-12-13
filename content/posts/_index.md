@@ -1,4 +1,4 @@
 ---
 title: "Posts"
-description: "Writing on engineering leadership, scaling teams, and culture."
+description: "Notes on building software with coding agents, and on leading the teams that use them."
 ---

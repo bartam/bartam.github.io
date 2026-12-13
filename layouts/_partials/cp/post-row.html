@@ -1,0 +1,6 @@
+{{- $p := .page -}}
+<a class="cp-row{{ if .highlight }} is-new{{ end }}" href="{{ $p.RelPermalink }}">
+  <span class="cp-row-title"><span>{{ $p.Title | emojify }}</span></span>
+  {{ with $p.Params.description }}<span class="cp-row-dek">{{ . | plainify }}</span>{{ end }}
+  <span class="cp-row-meta"><time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2 Jan 2006" }}</time>, {{ $p.ReadingTime }} min</span>
+</a>

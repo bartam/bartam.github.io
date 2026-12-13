@@ -1,0 +1,13 @@
+<footer class="cp-footer print:hidden">
+  <div class="cp-container cp-footer-inner">
+    <p>&copy; {{ now.Format "2006" }} {{ .Site.Language.Params.Author.name }}</p>
+    <ul class="cp-links">
+      {{ range $links := .Site.Language.Params.Author.links }}
+        {{ range $name, $url := $links }}
+          <li><a href="{{ $url | safeURL }}" rel="me noopener noreferrer"{{ if hasPrefix $url "http" }} target="_blank"{{ end }}>{{ index (dict "github" "GitHub" "linkedin" "LinkedIn" "x-twitter" "X" "rss" "RSS") $name | default $name }}</a></li>
+        {{ end }}
+      {{ end }}
+    </ul>
+  </div>
+  {{ if templates.Exists "_partials/extend-footer.html" }}{{ partial "extend-footer.html" . }}{{ end }}
+</footer>

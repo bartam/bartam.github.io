@@ -1,8 +1,8 @@
 # Congo theme params — https://jpanther.github.io/congo/docs/configuration/
 
-colorScheme = "congo"
+colorScheme = "cobalt"
 defaultAppearance = "light"
-autoSwitchAppearance = true
+autoSwitchAppearance = false
 
 enableSearch = true
 enableCodeCopy = true
@@ -16,7 +16,7 @@ robots = "index, follow"
 [footer]
   showCopyright = true
   showThemeAttribution = false
-  showAppearanceSwitcher = true
+  showAppearanceSwitcher = false
   showScrollToTop = true
 
 [homepage]
