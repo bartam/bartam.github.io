@@ -5,6 +5,14 @@
       {{ range .Site.Menus.main }}
         <li><a href="{{ .URL }}"{{ if or ($.IsMenuCurrent "main" .) ($.HasMenuCurrent "main" .) }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
       {{ end }}
+      {{ range .Site.Language.Params.author.links }}
+        {{ range $name, $url := . }}
+          {{ if in (slice "github" "linkedin") $name }}
+            {{ $label := index (dict "github" "GitHub" "linkedin" "LinkedIn") $name }}
+            <li><a class="cp-social" href="{{ $url | safeURL }}" rel="me noopener noreferrer" target="_blank" title="{{ $label }}" aria-label="{{ $label }}">{{ partial "icon.html" $name }}</a></li>
+          {{ end }}
+        {{ end }}
+      {{ end }}
       {{ if .Site.Params.enableSearch | default false }}
         <li>
           <button id="search-button-cp" class="cp-search" title="{{ i18n "search.open_button_title" }}" aria-label="{{ i18n "search.open_button_title" }}">
