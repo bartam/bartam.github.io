@@ -101,13 +101,30 @@ The interesting part is that we picked the same two ingredients and combined the
 
 It's tempting to line up the headline numbers, but they don't compare. DRS-OSS leads with an F1 of 0.641; re leads with a PR-AUC of 0.248. Precision-based numbers like these rise with the share of risky commits, and the paper's own table implies about 19% of its test commits are risky, five times Django's 3.9%. A model that flags everything gets precision 0.19 on their test set and 0.039 on mine.
 
-ROC-AUC doesn't depend on that share, so it's the fairest single number: 0.895 for DRS-OSS, 0.851 for re. Even that is on different data with different labels. `git blame` labels tend to follow commit size, since big commits touch more lines that later get fixed, which makes them easier to predict. DRS-OSS also trains and tests on the same 14 projects. So I wouldn't say either one beats the other. Nobody has run both on the same dataset yet.
+ROC-AUC doesn't depend on that share, so it's the fairest single number: 0.895 for DRS-OSS, 0.851 for re. But that's still different data with different labels. `git blame` labels tend to follow commit size, since big commits touch more lines that later get fixed, which makes them easier to predict. DRS-OSS also trains and tests on the same 14 projects.
 
-One thing I couldn't make add up: the paper reports catching 31.5% of risky commits by holding back the top 5%. With about 19% of the test set risky, flagging 5% can catch at most about 26%. It may be a reporting slip or a different test set, and I'd welcome a correction.
+### Running re on DRS-OSS's own data
 
-My guess is that fine-tuning is DRS-OSS's real edge. Meta's paper saw a big jump from risk-aligned fine-tuning, though DRS-OSS doesn't run an ablation to show it. Where re differs is everything around the score: calibrated probabilities, a stated fast-track promise, labels that mean "this actually broke something", tests on repos it never trained on, and no GPU.
+So I [ran re on Kafka](https://github.com/spwn-gg/re/pull/10), one of the 14 Apache projects in DRS-OSS's benchmark, with that benchmark's labels and DRS-OSS's own train, validation and test windows. The paper just says "80/10/10 chronological", so I rebuilt the split from its training code. One side finding: the rebuilt test window is 19.8% risky once you leave out Hadoop, whose test commits are all labelled clean. That matches the 19.2% implied by the paper's own table, so DRS-OSS most likely tested without Hadoop.
 
-The fair comparison is to run both on one dataset with one split and report ROC-AUC, PR-AUC, calibration and catch rate together. The cheapest version is running re on DRS-OSS's Apache benchmark with its date split. That's on my list.
+| model, Kafka test window (268 commits, 27% risky) | ROC-AUC | PR-AUC | F1 |
+|---|---|---|---|
+| diff size | 0.784 | 0.599 | 0.476 |
+| logistic on the benchmark's 12 classic metrics | 0.798 | 0.597 | 0.477 |
+| re history model | 0.782 | 0.567 | 0.509 |
+| Groundhog verdict alone | 0.805 | 0.583 | 0.535 |
+| **re history + Groundhog** | **0.811** | **0.618** | **0.543** |
+| DRS-OSS (paper, 14 projects pooled) | 0.895 | not reported | 0.641 |
+
+The honest read: on Kafka, re is level with the simple baselines in DRS-OSS's own paper (CodeReviewer 0.815, JITGNN 0.81), not with DRS-OSS. With only 73 risky test commits the range is wide (0.75 to 0.87), so one project can't pin down the size of the gap. And DRS-OSS doesn't report per-project numbers or publish its weights, so I can't score it on Kafka alone.
+
+Some of DRS-OSS's 0.895 comes from pooling projects. A score that is nothing but each project's past risky rate gets 0.69 on its test window. Take that away by leaving out Hadoop, and a plain logistic model on the 12 metrics gets 0.82. So DRS-OSS's lift over simple models looks real, at about +0.07. That's what fine-tuning an 8B model buys you, and it's the best evidence I have that fine-tuning is its edge.
+
+The labels matter here too. On Kafka, diff size alone gets 0.78 and every model sits within a few points of it. Groundhog lifted re's PR-AUC by 9% on Kafka, against 19% on Django, where the labels are confirmed regressions rather than blame guesses. The whole Kafka run cost $0.19 in LLM calls.
+
+One thing still doesn't add up: the paper reports catching 31.5% of risky commits by holding back the top 5%. With about 19% of the test set risky, flagging 5% can catch at most about 26%. It may be a reporting slip or a different test set, and I'd welcome a correction.
+
+Where re differs is everything around the score: calibrated probabilities, a stated fast-track promise, labels that mean "this actually broke something", tests on repos it never trained on, and no GPU. Next I want to run all 14 projects pooled, to compare on DRS-OSS's exact headline number, and Flink for a tighter single-project result.
 
 ## What this means for merging faster
 
