@@ -20,13 +20,13 @@ So I had Claude make up a coffee retailer with 11 tables: orders, refunds, subsc
 
 I also ran a third setup, because the layer is really doing two things. It tells the agent what net revenue means, and then it does the math. If it won, I wouldn't know which one helped. So the third agent wrote raw SQL too, but with the layer's definitions pasted into its prompt. It's about a page of text.
 
-Here's how many each one got right:
+Here's how many each one got right, with wrong answers in brackets. Anything left over is a question it declined to answer.
 
 | | Haiku 5.5 | GPT-6 Luna | Sonnet 5.6 |
 |---|---|---|---|
-| Raw SQL | 41% | 33% | 47% |
-| Semantic layer | 85% | 82% | 89% |
-| Raw SQL + definitions | 99% | 100% | 100% |
+| Raw SQL | 41% (59%) | 33% (67%) | 47% (53%) |
+| Semantic layer | 85% (0%) | 82% (1%) | 89% (0%) |
+| Raw SQL + definitions | 99% (1%) | 100% (0%) | 100% (0%) |
 
 The layer doubled the score of raw SQL, which looks great until you get to the last row. Pasting in a page of text did better.
 
@@ -42,10 +42,10 @@ So I ran it again. Claude spread the same definitions across a 25-page wiki, alo
 
 | | Haiku 5.5 | GPT-6 Luna |
 |---|---|---|
-| SQL + wiki | 93% | 90% |
-| SQL + wiki + semantic layer | 100% | 96% |
+| SQL + wiki | 93% (7%) | 90% (10%) |
+| SQL + wiki + semantic layer | 100% (0%) | 96% (4%) |
 
-(Luna's missing 4% had the right numbers, but it added a header row and my script marked it wrong.)
+(Luna's 4% wrong had the right numbers, but it added a header row and my script rejected it.)
 
 The wiki did pretty well. The outdated pages barely mattered, since the agents almost always ended up using the newer ones.
 
