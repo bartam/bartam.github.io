@@ -2,7 +2,7 @@
 author = "Mark Barta"
 title = "Do Agents Still Need a Semantic Layer?"
 date = "2026-12-21"
-description = "1,188 runs, $3.50, and one rule about staff accounts."
+description = "1,980 runs, $4.70, and one rule about staff accounts."
 tags = [
     "AI Engineering",
     "Data",
@@ -53,11 +53,22 @@ What got them was staff accounts. The rule to leave them out was on its own page
 
 The wiki and SQL helped the layer too. On the six questions it kept refusing, the agent went from 4 out of 42 to 35 out of 36. It used the layer when there was a metric for the question and wrote its own SQL when there wasn't.
 
+The other thing that bothered me was size. All 11 tables fit in the prompt, and nobody's warehouse looks like that. So I ran it once more with 320 tables. The original 11 were still in there, along with old backups, half-finished migrations, people's sandboxes, and some prebuilt analytics tables with names like `mrr_by_month` that used the wrong rules. I grew the layer too, from 17 metrics to 150, including some that sounded a lot like the right ones.
+
+| Correct (wrong) | Haiku 5.5, 11 tables | Haiku 5.5, 320 tables | GPT-6 Luna, 11 tables | GPT-6 Luna, 320 tables |
+|---|---|---|---|---|
+| Raw SQL + definitions | 99% (1%) | 99% (1%) | 100% (0%) | 90% (10%) |
+| SQL + wiki | 93% (7%) | 93% (7%) | 90% (10%) | 81% (19%) |
+| Semantic layer | 85% (0%) | 85% (0%) | 82% (1%) | 81% (2%) |
+| SQL + wiki + semantic layer | 100% (0%) | 100% (0%) | 96% (4%) | 98% (2%) |
+
+Haiku didn't care. It poked around in the wrong tables a fair amount, but it nearly always came back to the right ones. Luna saw `mrr_by_month`, figured somebody had already done the work, and reported an MRR about three times too high. It did that on every pass, even with the correct definition of MRR right there in its prompt. The setups with a layer didn't have that problem, because the metric already knows which table to use. The only answers they got marked wrong for had that same header row.
+
 ## What this means for semantic layers
 
 I think agents still need one, but for a smaller job than I'd have given it before.
 
-If you're building a layer mainly so the agent knows what your metrics mean, you may not need it. A page of definitions did that just as well, and it's a lot less work to write. Where the layer earned its keep was the staff accounts rule. The agent didn't have to know about it, or find the page, or remember to add the filter. So that's what I'd put in the layer: the main metrics, plus the rules that apply to all of them, like staff accounts, test orders and how refunds get dated.
+If you're building a layer mainly so the agent knows what your metrics mean, you may not need it. A page of definitions did that just as well, and it's a lot less work to write. Where the layer earned its keep was the staff accounts rule. The agent didn't have to know about it, or find the page, or remember to add the filter. So that's what I'd put in the layer: the main metrics, plus the rules that apply to all of them, like staff accounts, test orders and how refunds get dated. It also settles which table is the real one, which matters more as the warehouse grows.
 
 I wouldn't try to model every question someone might ask. The layer on its own was stuck whenever a question fell outside its metrics, and there will always be more of those. A layer that's tied into your knowledge base handles them better. The agent uses the governed metric when there is one, and otherwise it reads the wiki and writes SQL. It should tell you which one it did, because I'd trust the first kind of answer more.
 
@@ -65,8 +76,6 @@ I'd also log every question the layer can't answer. The agent was specific about
 
 ## How much should you trust this?
 
-It's fake data, and Claude wrote the data, the wiki and the questions. If the staff accounts rule had been on every page, the wiki would have scored better. The second round only used the two cheaper models, and the gap between the wiki and the layer was 6 or 7 points, which for Luna could just be noise. I also added the wiki and SQL to the layer at the same time, so I can't tell you which one helped more. [Fivetran](https://www.fivetran.com/blog/what-a-dbt-project-is-worth-to-an-agent) and [dbt Labs](https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026) have run their own versions of the first experiment if you want to compare, though they both sell tools for this.
+It's fake data, and Claude wrote the data, the wiki and the questions. If the staff accounts rule had been on every page, the wiki would have scored better. The wiki and the 320-table rounds only used the two cheaper models. With 11 tables, the gap between the wiki and the layer was 6 or 7 points, which for Luna could just be noise. I made up the lookalike tables, so a tidier warehouse would trip Luna up less. And I only added tables, not rows. The biggest one has about 210,000, so this says nothing about slow or expensive queries. I also added the wiki and SQL to the layer at the same time, so I can't tell you which one helped more. [Fivetran](https://www.fivetran.com/blog/what-a-dbt-project-is-worth-to-an-agent) and [dbt Labs](https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026) have run their own versions of the first experiment if you want to compare, though they both sell tools for this.
 
-It's also small. The biggest table has about 210,000 rows, and all 11 tables fit in the prompt. I don't think more rows would change who gets the right answer, though they'd make a sloppy query slower and more expensive. More tables might. With hundreds of them, the agent has to find the right one before it can write any SQL, and some will have nearly the same name. My guess is that hurts raw SQL more than the layer, but a layer with hundreds of metrics has its own version of that problem. I didn't test either one.
-
-The whole thing was 1,188 runs and cost about $3.50. If you have a wiki and a list of questions people actually ask, it's worth trying on your own data. I'd be curious what your version of the staff accounts rule is.
+The whole thing was 1,980 runs and cost about $4.70. If you have a wiki and a list of questions people actually ask, it's worth trying on your own data. I'd be curious what your version of the staff accounts rule is.
