@@ -9,10 +9,10 @@ tags = [
     "Semantic Layer",
 ]
 categories = []
-draft = true
+draft = false
 +++
 
-**[PLACEHOLDER, Mark: what did you expect going in, and why?]**
+We expected the semantic layer to be an improvement over raw SQL. It was, but that turned out to be the less interesting part.
 
 Quick background if you haven't used one. With a semantic layer, somebody defines "net revenue" once, and after that everyone queries the metric instead of writing their own SQL for it. I wanted to see how much that helps when an agent is the one asking the questions.
 
@@ -28,7 +28,7 @@ Here's how each one did. Anything left over is a question it declined to answer.
 | Semantic layer | 85% (0%) | 82% (1%) | 89% (0%) |
 | Raw SQL + definitions | 99% (1%) | 100% (0%) | 100% (0%) |
 
-The layer doubled the score of raw SQL, which looks great until you get to the last row. Pasting in a page of text did better.
+So we were right about raw SQL. The layer got about twice as many questions right. But look at the last row: pasting in a page of text did even better.
 
 It turns out the models were fine at SQL the whole time. If the question spelled out the rule, raw SQL got 41 out of 42. If it didn't, the agent picked a definition that sounded reasonable and answered with that. It never stopped to say it wasn't sure what we meant by MRR.
 
