@@ -47,7 +47,7 @@ So I ran it again. Claude spread the same definitions across a 25-page wiki, alo
 
 (Luna's missing 4% had the right numbers, but it added a header row and my script marked it wrong.)
 
-Honestly, the wiki did pretty well. I figured the outdated pages would be what tripped it up, but the agents mostly noticed the dates and used the newer page.
+The wiki did pretty well. The outdated pages barely mattered, since the agents almost always ended up using the newer ones.
 
 What got them was staff accounts. The rule to leave them out was on its own page, and the pages for MRR, refunds and support didn't mention it. So the agent would look up MRR, find the right page, do exactly what it said, and still get the wrong number. That was 16 of the 19 misses. With the layer it didn't come up, because the filter is already in the metric.
 
