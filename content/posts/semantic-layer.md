@@ -53,8 +53,18 @@ What got them was staff accounts. The rule to leave them out was on its own page
 
 The wiki and SQL helped the layer too. On the six questions it kept refusing, the agent went from 4 out of 42 to 35 out of 36. It used the layer when there was a metric for the question and wrote its own SQL when there wasn't.
 
-So do agents still need one? I think so, but I'd build it differently now. I wouldn't try to model every question someone might ask. I'd put in the main metrics and the rules that apply to all of them, like staff accounts, test orders and how refunds get dated. For everything else I'd let the agent use the wiki and write SQL, as long as it tells you that's what it did. And I'd log every question the layer can't answer, since that's a decent list of what to add next.
+## What this means for semantic layers
 
-How much should you trust this? It's fake data, and Claude wrote the data, the wiki and the questions. If the staff accounts rule had been on every page, the wiki would have scored better. The second round only used the two cheaper models, and the gap between the wiki and the layer was 6 or 7 points, which for Luna could just be noise. I also added the wiki and SQL to the layer at the same time, so I can't tell you which one helped more. [Fivetran](https://www.fivetran.com/blog/what-a-dbt-project-is-worth-to-an-agent) and [dbt Labs](https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026) have run their own versions of the first experiment if you want to compare, though they both sell tools for this.
+I think agents still need one, but for a smaller job than I'd have given it before.
+
+If you're building a layer mainly so the agent knows what your metrics mean, you may not need it. A page of definitions did that just as well, and it's a lot less work to write. Where the layer earned its keep was the staff accounts rule. The agent didn't have to know about it, or find the page, or remember to add the filter. So that's what I'd put in the layer: the main metrics, plus the rules that apply to all of them, like staff accounts, test orders and how refunds get dated.
+
+I wouldn't try to model every question someone might ask. The layer on its own was stuck whenever a question fell outside its metrics, and there will always be more of those. A layer that's tied into your knowledge base handles them better. The agent uses the governed metric when there is one, and otherwise it reads the wiki and writes SQL. It should tell you which one it did, because I'd trust the first kind of answer more.
+
+I'd also log every question the layer can't answer. The agent was specific about what was missing, like a median or a landing page dimension, so you end up with a decent list of what to add next.
+
+## How much should you trust this?
+
+It's fake data, and Claude wrote the data, the wiki and the questions. If the staff accounts rule had been on every page, the wiki would have scored better. The second round only used the two cheaper models, and the gap between the wiki and the layer was 6 or 7 points, which for Luna could just be noise. I also added the wiki and SQL to the layer at the same time, so I can't tell you which one helped more. [Fivetran](https://www.fivetran.com/blog/what-a-dbt-project-is-worth-to-an-agent) and [dbt Labs](https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026) have run their own versions of the first experiment if you want to compare, though they both sell tools for this.
 
 The whole thing was 1,188 runs and cost about $3.50. If you have a wiki and a list of questions people actually ask, it's worth trying on your own data. I'd be curious what your version of the staff accounts rule is.
