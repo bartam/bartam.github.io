@@ -2,7 +2,7 @@
 author = "Mark Barta"
 title = "Do Agents Still Need a Semantic Layer?"
 date = "2026-12-21"
-description = "1,980 runs, $4.70, and one rule about staff accounts."
+description = "2,190 runs, $4.95, and one rule about staff accounts."
 tags = [
     "AI Engineering",
     "Data",
@@ -69,13 +69,33 @@ Haiku didn't care. Its scores came out the same as before. Luna is the interesti
 
 It saw `mrr_by_month`, figured somebody had already done the work, and reported June's MRR as $104,612. It did that on every pass, even with the correct definition of MRR right there in its prompt. The setups with a layer didn't have that problem, because the metric already knows which table to use.
 
+## Round 4: the layer is out of date
+
+In the first three rounds the layer was always right. Real ones fall behind, so for the last round Claude changed three rules in the wiki and left the layer alone. Gross revenue no longer takes discounts off, the Office plan isn't part of MRR anymore, and an order that got cancelled doesn't count as a conversion. Each wiki page said what had changed, on what date, and that it applied to every period. Nothing told the agent that the layer hadn't caught up.
+
+Then it got the 15 questions where the layer now gives the wrong answer. I also tried it with a few extra lines in the prompt, saying the layer can lag behind the wiki, so read the metric's page first and go with the newer definition.
+
+| Correct (wrong), 15 affected questions | Haiku 5.5 | GPT-6 Luna |
+|---|---|---|
+| Raw SQL + wiki | 80% (20%) | 89% (11%) |
+| Raw SQL + wiki + old layer | 90% (10%) | 33% (67%) |
+| Same, but told the layer can be old | 97% (3%) | 76% (24%) |
+
+(Haiku's first row is a single pass, so 15 runs. Three of Luna's wrong answers were the header row thing again.)
+
+Haiku almost always caught it. It read the page, saw that the layer still took discounts off, wrote its own SQL and said so in its answer. Luna read the page too. In 27 of the 29 runs where it gave the old number, the new rule was right there in what it had read. It used the layer anyway, usually called it the "governed" metric, and never told me that the two disagreed. Q1 gross revenue came back as $324,890 when the new rule makes it $336,406.
+
+Nearly all of those were revenue questions. It got every MRR question right, usually by asking the layer for MRR and leaving out the Office plan. So it was fine adjusting the layer's number, but for revenue it would've had to drop the layer and write SQL, and it mostly didn't.
+
+Some of that is on me, because the prompt in rounds 2 through 4 says to use the layer whenever it covers the question, and that's what Luna did. The extra lines got it from 33% to 76%. But even then, a few of its answers described the new rule and gave the old number.
+
 ## How much should you trust this?
 
 The experiment was mine and Claude did the building. I picked the question and set the budget. When the layer started refusing things I wanted to know why, and that's what led to trying it with a knowledge base, and then to asking what happens at scale. Claude wrote the code, the fake company, the wiki and the 36 questions, and ran it all.
 
 That last part matters, because a made-up company only has the problems somebody thought to put in it. If the staff accounts rule had been on every page, the wiki would have scored better. If I'd asked more questions the layer didn't cover, the layer would have scored worse.
 
-Rounds 2 and 3 only used the two cheaper models, and only one of them got worse with more tables. In round 2 the layer's lead was 6 or 7 points, which for Luna could just be noise. The wiki and SQL got added to the layer together, so I can't tell you which one helped more. And I only added tables, not rows, so this says nothing about slow or expensive queries.
+Rounds 2 to 4 only used the two cheaper models, and only one of them got worse with more tables or trusted the old layer. In round 2 the layer's lead was 6 or 7 points, which for Luna could just be noise. The wiki and SQL got added to the layer together, so I can't tell you which one helped more. And I only added tables, not rows, so this says nothing about slow or expensive queries. Round 4 is the smallest one, at 15 questions, and all of them were picked because the rule had changed, so don't compare those scores with the other tables.
 
 ## What this means for semantic layers
 
@@ -83,7 +103,9 @@ I think agents still need one, but not to explain what the metrics mean. A page 
 
 Where the docs fell short was anything the agent didn't think to look for. It didn't go looking for a rule about staff accounts, and it didn't check whether `mrr_by_month` followed the right rules. Nobody reading $36,493 would catch it either. In the layer, somebody already made both of those decisions. So that's what I'd put in it: the main metrics, and the rules and tables behind them that are easy to get wrong without noticing.
 
-I wouldn't try to model every question someone might ask. Tie the layer into your knowledge base instead. The agent uses the governed metric when there is one, and otherwise it reads the wiki, writes SQL, and tells you that's what it did. [dbt Labs](https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026) and [Fivetran](https://www.fivetran.com/blog/what-a-dbt-project-is-worth-to-an-agent) both end up recommending something close to that. They both sell tools for this, though, and they only tested the pieces separately. When I put them together, it beat SQL and the wiki in both rounds.
+I wouldn't try to model every question someone might ask. Tie the layer into your knowledge base instead. The agent uses the governed metric when there is one, and otherwise it reads the wiki, writes SQL, and tells you that's what it did. [dbt Labs](https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026) and [Fivetran](https://www.fivetran.com/blog/what-a-dbt-project-is-worth-to-an-agent) both end up recommending something close to that. They both sell tools for this, though, and they only tested the pieces separately. When I put them together, it beat SQL and the wiki as long as the layer was up to date.
+
+The catch is that an agent will trust the layer because you told it to, so an old definition in there can be worse than not having one. With Luna, the wiki alone got 89% and adding the old layer dropped it to 33%. I'd change the layer and the wiki page together, and I'd tell the agent what to do when they disagree.
 
 I'd also log every question the layer can't answer. The agent was specific about what was missing, like a median or a landing page dimension, so you end up with a decent list of what to add next.
 
@@ -99,4 +121,4 @@ You could also give the agent queries people already trust. In that same Atlan t
 
 And some of this is just cleanup. If the agent can't see the backups, the sandboxes and the old analytics tables, it can't pick the wrong one. I'd probably do that first, whatever else I built.
 
-All three rounds here were 1,980 runs and cost about $4.70. If you have a wiki and a list of questions people actually ask, it's worth trying on your own data. I'd be curious what your version of the staff accounts rule is.
+All four rounds here were 2,190 runs and cost about $4.95. If you have a wiki and a list of questions people actually ask, it's worth trying on your own data. I'd be curious what your version of the staff accounts rule is.
