@@ -87,4 +87,16 @@ I wouldn't try to model every question someone might ask. Tie the layer into you
 
 I'd also log every question the layer can't answer. The agent was specific about what was missing, like a median or a landing page dimension, so you end up with a decent list of what to add next.
 
-All three rounds were 1,980 runs and cost about $4.70. If you have a wiki and a list of questions people actually ask, it's worth trying on your own data. I'd be curious what your version of the staff accounts rule is.
+## Other ideas I'd like to try
+
+A semantic layer isn't the only way to fix this, and I haven't tested any of these yet.
+
+The cheapest one is a data dictionary: a line or two on every table and column saying what it is, whether it's still used, and what to watch out for. I think that would have helped Luna, since a note on `mrr_by_month` saying "old rules, don't use" would be right there when it went to query the table. I'm less sure it helps with staff accounts. That rule isn't about one column, it's about every number, so you'd have to repeat it on a lot of tables. [Atlan](https://atlan.com/frontier/essays/a-context-bench-for-analytics-agents.md) tried something similar on their own data, and adding descriptions and usage notes only took accuracy from 32% to 44%.
+
+The one I'm most curious about is a wiki just for analytics, with more structure to it. My fake wiki was messy on purpose, and the agent failed because the MRR page didn't mention a rule that lived somewhere else. So give every metric one page with the same fields: the definition, the table to use, what to leave out, an example query, who owns it, and when somebody last checked it. The rules that apply everywhere get listed on every page instead of living on their own. That might get you most of what the layer does without building one. The catch is that the agent still has to read it and write the SQL correctly, and somebody has to keep it up to date. At some point you've written a semantic layer in markdown.
+
+You could also give the agent queries people already trust. In that same Atlan test, showing it similar past queries got to 70%, a lot more than the descriptions did. That makes sense to me, because a working query already has the right table and filters in it. Atlan sells in this space too, so I'd want to see it on my own data.
+
+And some of this is just cleanup. If the agent can't see the backups, the sandboxes and the old analytics tables, it can't pick the wrong one. I'd probably do that first, whatever else I built.
+
+All three rounds here were 1,980 runs and cost about $4.70. If you have a wiki and a list of questions people actually ask, it's worth trying on your own data. I'd be curious what your version of the staff accounts rule is.
