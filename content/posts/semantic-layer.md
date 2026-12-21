@@ -20,9 +20,9 @@ So I had Claude make up a coffee retailer with 11 tables: orders, refunds, subsc
 
 I also ran a third setup, because the layer is really doing two things. It tells the agent what net revenue means, and then it does the math. If it won, I wouldn't know which one helped. So the third agent wrote raw SQL too, but with the layer's definitions pasted into its prompt. It's about a page of text.
 
-Here's how many each one got right, with wrong answers in brackets. Anything left over is a question it declined to answer.
+Here's how each one did. Anything left over is a question it declined to answer.
 
-| | Haiku 5.5 | GPT-6 Luna | Sonnet 5.6 |
+| Correct (wrong) | Haiku 5.5 | GPT-6 Luna | Sonnet 5.6 |
 |---|---|---|---|
 | Raw SQL | 41% (59%) | 33% (67%) | 47% (53%) |
 | Semantic layer | 85% (0%) | 82% (1%) | 89% (0%) |
@@ -40,7 +40,7 @@ But I'd made it too easy. My doc was one page, it was complete, and everything i
 
 So I ran it again. Claude spread the same definitions across a 25-page wiki, along with some outdated pages and some that had nothing to do with data, like the holiday calendar. The agent had to search for what it needed. One setup had SQL and the wiki, and the other had SQL, the wiki and the semantic layer.
 
-| | Haiku 5.5 | GPT-6 Luna |
+| Correct (wrong) | Haiku 5.5 | GPT-6 Luna |
 |---|---|---|
 | SQL + wiki | 93% (7%) | 90% (10%) |
 | SQL + wiki + semantic layer | 100% (0%) | 96% (4%) |
