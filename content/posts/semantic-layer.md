@@ -2,7 +2,7 @@
 author = "Mark Barta"
 title = "Do Agents Still Need a Semantic Layer?"
 date = "2026-12-21"
-description = "2,190 runs, $4.95, and one rule about staff accounts."
+description = "I tested it 2,190 times. Here's where data teams should put their effort."
 tags = [
     "AI Engineering",
     "Data",
@@ -14,7 +14,7 @@ draft = false
 
 We expected the semantic layer to be an improvement over raw SQL, and it was. But so was pasting the same definitions into the prompt as plain text, and that agent could answer more questions. So I kept making the test messier, to find out what the layer is actually for.
 
-What I ended up with is that agents don't need a semantic layer to explain your metrics to them. They need it for the rules they don't know to look for. And they'll trust whatever is in there, so it only helps as long as somebody keeps it current. I think that says a lot about what a data team should be spending its time on, which is where this post ends up.
+What I ended up with is that agents don't need a semantic layer to explain your metrics to them. They need it for the rules they don't know to look for. And they'll trust whatever is in there, so it only helps as long as somebody keeps it current. If you're deciding what to build before you point agents at your warehouse, that changes where the effort should go. The results come first, and my advice is at the end.
 
 Quick background if you haven't used one. With a semantic layer, somebody defines "net revenue" once, and after that everyone queries the metric instead of writing their own SQL for it. I wanted to see how much that helps when an agent is the one asking the questions, since an agent can also just read the docs.
 
@@ -109,20 +109,20 @@ That's also what makes an old layer dangerous. The agent trusts it because you t
 
 So the layer is a small set of decisions you've made for the agent ahead of time, and somebody has to own them.
 
-## What I'd do if I ran a data team
+## What data teams should do about it
 
-I'd treat business definitions like production code, and I'd put most of the effort into the few that are expensive to get wrong.
+Treat business definitions like production code, and put most of the effort into the few that are expensive to get wrong.
 
-I'd start by cleaning up what the agent can see. If it can't see the backups, the sandboxes and the old analytics tables, it can't pick the wrong one. I didn't test this, but lookalike tables were behind 21 of Luna's wrong answers in round 3, and hiding them seems like the cheapest fix here.
+Start by cleaning up what the agent can see. If it can't see the backups, the sandboxes and the old analytics tables, it can't pick the wrong one. I didn't test this one directly, but lookalike tables were behind 21 of Luna's wrong answers in round 3, and hiding them is probably the cheapest fix here.
 
-Then I'd build a small layer: the main metrics, plus the rules that apply to every number, like staff accounts. I wouldn't try to model every question someone might ask. For the rest, the agent can read the docs, write SQL, and tell you that's what it did. That's what got the six questions the layer kept refusing from 4 out of 42 to 35 out of 36. [dbt Labs](https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026) and [Fivetran](https://www.fivetran.com/blog/what-a-dbt-project-is-worth-to-an-agent) both end up recommending something close to this, though they sell tools for it and only tested the pieces separately.
+Then build a small layer: the main metrics, plus the rules that apply to every number, like staff accounts. Don't try to model every question someone might ask. For the rest, let the agent read the docs, write SQL, and tell you that's what it did. That's what got the six questions the layer kept refusing from 4 out of 42 to 35 out of 36. [dbt Labs](https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026) and [Fivetran](https://www.fivetran.com/blog/what-a-dbt-project-is-worth-to-an-agent) both end up recommending something close to this, though they sell tools for it and only tested the pieces separately.
 
-I'd keep the layer, the docs and the data models in the same repo. The best example I've seen is [how Anthropic does it](https://claude.com/blog/how-anthropic-enables-self-service-data-analytics-with-claude). Their agent has to try the semantic layer first, and falls back to SQL and a set of reference docs. The docs are just markdown, but they sit next to the data models, and if you change a reporting model without touching the docs, a code review hook flags it. They say accuracy had slid from about 95% to 65% in a month before they started working that way. I think that's the real argument for putting this stuff in code. A wiki page can say the right thing, but nothing happens when it stops being right. In a repo you can change the metric and the docs in one pull request, and a check can catch it when you forget one.
+Keep the layer, the docs and the data models in the same repo. The best example I've seen is [how Anthropic does it](https://claude.com/blog/how-anthropic-enables-self-service-data-analytics-with-claude). Their agent has to try the semantic layer first, and falls back to SQL and a set of reference docs. The docs are just markdown, but they sit next to the data models, and if you change a reporting model without touching the docs, a code review hook flags it. They say accuracy had slid from about 95% to 65% in a month before they started working that way. That's the real argument for putting this stuff in code. A wiki page can say the right thing, but nothing happens when it stops being right. In a repo you can change the metric and the docs in one pull request, and a check can catch it when you forget one.
 
-And I'd keep a list of real questions with answers somebody has checked, and rerun it whenever a definition or a model changes. Haiku and Luna got the same prompt, the same wiki and the same outdated layer, and one caught the problem while the other mostly didn't. You only find that out by running it. The questions the agent can't answer go on a list too, because they tell you what to add next.
+Before you trust any of it, write down a list of real questions with answers somebody has checked, and rerun it whenever a definition or a model changes. Haiku and Luna got the same prompt, the same wiki and the same outdated layer, and one caught the problem while the other mostly didn't. You only find that out by running it. Keep a list of the questions the agent can't answer too, because it tells you what to add next.
 
-There are cheaper ways to do parts of this that I haven't tested. A data dictionary with a line on every table might have kept Luna away from `mrr_by_month`, although [Atlan](https://atlan.com/frontier/essays/a-context-bench-for-analytics-agents.md) only got from 32% to 44% with descriptions and usage notes on their own data. The one I'm most curious about is a wiki just for analytics, with one page per metric, the same fields on every page, and the shared rules repeated on all of them. That might get you most of what a layer does. But somebody still has to keep it up to date, and at some point you've written a semantic layer in markdown.
+If a semantic layer is more than you can take on right now, there are cheaper places to start, though I haven't tested them. A data dictionary with a line on every table might have kept Luna away from `mrr_by_month`, although [Atlan](https://atlan.com/frontier/essays/a-context-bench-for-analytics-agents.md) only got from 32% to 44% with descriptions and usage notes on their own data. The other option is a wiki just for analytics, with one page per metric, the same fields on every page, and the shared rules repeated on all of them. That might get you most of what a layer does. But somebody still has to keep it up to date, and at some point you've written a semantic layer in markdown.
 
-Whichever way you go, I think the job changes. If agents are answering the questions, the data team spends less time pulling numbers and more time deciding what the numbers mean, writing that down, and noticing when it stops being true.
+Whichever way you go, plan for the job to change. If agents are answering the questions, your team spends less time pulling numbers and more time deciding what the numbers mean, writing that down, and noticing when it stops being true. If nobody owns that today, fix that before you buy anything.
 
-All of this was 2,190 runs and cost about $4.95. If you have a wiki and a list of questions people actually ask, it's worth trying on your own data. I'd be curious what your version of the staff accounts rule is.
+All of this was 2,190 runs and cost about $4.95, so it's not expensive to find out where your own setup breaks. Take 20 or 30 questions people actually ask, get the right answers, and see what your agent does with them. I'd be curious what your version of the staff accounts rule is.
