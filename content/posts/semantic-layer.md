@@ -12,9 +12,9 @@ categories = []
 draft = false
 +++
 
-We expected the semantic layer to be an improvement over raw SQL, and it was. But so was pasting the same definitions into the prompt as plain text, and that agent could answer more questions. So I kept making the test messier, to find out what the layer is actually for.
+We expected the semantic layer to be an improvement over raw SQL, and it was. With a correct layer, plus the company wiki and SQL for whatever the layer didn't cover, both models I tested got every question right, even with 320 tables to get lost in. Then I tried a layer that was out of date. On the questions that affected, one of the models dropped to 33%. It got 91% with no layer at all.
 
-What I ended up with is that agents don't need a semantic layer to explain your metrics to them. They need it for the rules they don't know to look for. And they'll trust whatever is in there, so it only helps as long as somebody keeps it current. If you're deciding what to build before you point agents at your warehouse, that changes where the effort should go. The results come first, and my advice is at the end.
+So I don't think the hard part is deciding whether your agents need a semantic layer. You build one so the agent can stop second-guessing the numbers, and that only works out if the numbers are still right. The hard part is keeping it that way, and most of a data team's effort should go there. Here's how I got to that, with my advice at the end.
 
 Quick background if you haven't used one. With a semantic layer, somebody defines "net revenue" once, and after that everyone queries the metric instead of writing their own SQL for it. I wanted to see how much that helps when an agent is the one asking the questions, since an agent can also just read the docs.
 
@@ -91,13 +91,13 @@ Some of that is on me, because the prompt in rounds 2 through 4 says to use the 
 
 ## What this means for semantic layers
 
-I think agents still need one, but not to explain what the metrics mean. A page of definitions did that just as well, as long as the page was perfect and the warehouse was small.
+I think agents still need one. A page of definitions did just as well in round 1, but only while the page was perfect and the warehouse was small. Once things got messy, the layer with the wiki and SQL next to it was the only setup where neither model got anything wrong.
 
-Where the docs fell short was anything the agent didn't think to look for. It didn't go looking for a rule about staff accounts, and it didn't check whether `mrr_by_month` followed the right rules. Nobody reading $36,493 would catch it either. In the layer, somebody already made both of those decisions, so the agent never has to.
+It works because somebody already made the decisions. The agent didn't go looking for a rule about staff accounts, and it didn't check whether `mrr_by_month` followed the right rules. Nobody reading $36,493 would catch it either. With the layer it never had to.
 
-That's also what makes an old layer dangerous. The agent trusts it because you told it to. With Luna, the wiki alone got 91%, and adding the outdated layer dropped it to 33%. The number that comes back looks as official as it did when it was right.
+An old layer fails for the same reason. The decisions are still made, they're just wrong now, and the agent has been told to use them. With Luna, that took it from 91% with only the wiki down to 33%, and the number that came back looked as official as it did when it was right.
 
-So the layer is a small set of decisions you've made for the agent ahead of time, and somebody has to own them.
+So a semantic layer isn't something you finish. It's a set of decisions your agents will act on every day, and somebody has to own them.
 
 ## What data teams should do about it
 
