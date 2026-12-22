@@ -1,8 +1,8 @@
 +++
 author = "Mark Barta"
-title = "Do Agents Still Need a Semantic Layer?"
+title = "What Does a Data Agent Need to Know?"
 date = "2026-12-21"
-description = "What 2,190 test runs say about where data teams should put their effort."
+description = "What 2,190 test runs say about what to build for one."
 tags = [
     "AI Engineering",
     "Data",
@@ -12,9 +12,11 @@ categories = []
 draft = false
 +++
 
-We expected the semantic layer to be an improvement over raw SQL, and it was. With a correct layer, plus the company wiki and SQL for whatever the layer didn't cover, both models I tried it on got every question right, even with 320 tables to get lost in. Then I tried a layer that was out of date. On the questions that affected, one of the models dropped to 33%. It got 91% with no layer at all.
+We expected the semantic layer to be an improvement over raw SQL, and it was. But that turned into a bigger question: what should a data agent look like? How much does it need to know, and what do you have to build for it?
 
-So I don't think the hard part is deciding whether your agents need a semantic layer. You build one so the agent can stop second-guessing the numbers, and that only works out if the numbers are still right. The hard part is keeping it that way, and that's where your data team's effort should go. Here's how I got to that, with my advice at the end.
+I ran four rounds of tests, each one messier than the last, and what they point to is a semantic layer plus knowledge. You define a small set of metrics for the numbers that have to be right, and give the agent your docs and SQL for everything else. Neither half was enough by itself. Together, both models I tried it on got every question right, even with 320 tables to get lost in. Then I let the layer go out of date, so the two halves disagreed, and on the questions that affected, one of the models dropped to 33%.
+
+Here's how each round went, and what I'd build based on it.
 
 Quick background if you haven't used one. With a semantic layer, somebody defines "net revenue" once, and after that everyone queries the metric instead of writing their own SQL for it. I wanted to see how much that helps when an agent is the one asking the questions, since an agent can also just read the docs.
 
@@ -36,11 +38,11 @@ The models were fine at SQL the whole time. If the question spelled out the rule
 
 On questions the layer had a metric for, it basically tied with the page of text, 182 out of 182 against 181. The whole gap in that table comes from six questions I'd asked that its metrics didn't directly cover. It turned down 38 of those 42 runs. Some of that is fair, like when I asked for a median and it only had an average. But it usually gave up without running a single query, and 17 of the 38 were answerable.
 
-So after one round, it looked like you could skip the layer and write a good doc.
+So after one round, it looked like all a data agent needs to know is about a page of text, and you could skip the layer.
 
 ## Round 2: a real company's wiki
 
-Except nobody has that doc. Mine was one page, it was complete, and everything in it was correct. Your definitions are probably in a wiki, where finance and marketing each have their own version and some of it is two years old. So the better question is whether you can point an agent at the knowledge base and skip defining metrics.
+Except nobody has that page. Mine was one page, it was complete, and everything in it was correct. Your definitions are probably in a wiki, where finance and marketing each have their own version and some of it is two years old. So the better question is whether you can point an agent at the knowledge base and skip defining metrics.
 
 Claude spread the same definitions across a 25-page wiki, along with some outdated pages and some that had nothing to do with data, like the holiday calendar. The agent had to search for what it needed.
 
@@ -52,7 +54,7 @@ Claude spread the same definitions across a 25-page wiki, along with some outdat
 
 The outdated pages barely mattered. What got them was staff accounts. The rule to leave them out was on its own page, and the pages for MRR, refunds and support didn't mention it. So an agent would look up MRR, find the right page, do exactly what it said, and come back with $36,493 for June. That's about $1,000 too high, which is close enough that nobody would question it. The same missing rule was behind 16 of the 19 misses. With the layer it didn't come up, because the filter is already in the metric.
 
-It worked the other way around too. On the six questions the layer kept refusing, having the wiki and SQL took it from 4 out of 42 to 36 out of 36.
+It worked the other way around too. On the six questions the layer kept refusing, having the wiki and SQL took it from 4 out of 42 to 36 out of 36. So the wiki covered what the layer didn't have, and the layer covered what the agent didn't know to look up.
 
 ## Round 3: 320 tables
 
@@ -67,11 +69,11 @@ Haiku didn't care. Its scores came out the same as before. Luna is the interesti
 | Semantic layer | 83% (0%) | 83% (0%) |
 | Raw SQL + wiki + semantic layer | 100% (0%) | 100% (0%) |
 
-It saw `mrr_by_month`, figured somebody had already done the work, and reported June's MRR as $104,612. It did that on every pass, even with the correct definition of MRR right there in its prompt. The setups with a layer didn't have that problem, because the metric already knows which table to use.
+It saw `mrr_by_month`, figured somebody had already done the work, and reported June's MRR as $104,612. It did that on every pass, even with the correct definition of MRR right there in its prompt. The setups with a layer didn't have that problem, because the metric already knows which table to use. So seeing more of the warehouse didn't help Luna, it just gave it more tables to get wrong.
 
 ## Round 4: the layer is out of date
 
-By now the layer looked like the safe choice. But in all three rounds it had been correct, and real ones fall behind. So for the last round Claude changed three rules in the wiki and left the layer alone. Gross revenue no longer takes discounts off, the Office plan isn't part of MRR anymore, and an order that got cancelled doesn't count as a conversion. Each wiki page said what had changed, on what date, and that it applied to every period. Nothing told the agent that the layer hadn't caught up.
+By now the layer and the wiki together looked like the answer. But in all three rounds the layer had been correct, and real ones fall behind. So for the last round Claude changed three rules in the wiki and left the layer alone. Gross revenue no longer takes discounts off, the Office plan isn't part of MRR anymore, and an order that got cancelled doesn't count as a conversion. Each wiki page said what had changed, on what date, and that it applied to every period. Nothing told the agent that the layer hadn't caught up.
 
 Then it got the 15 questions where the layer now gives the wrong answer. I also tried it with a few extra lines in the prompt, saying the layer can lag behind the wiki, so read the metric's page first and go with the newer definition.
 
@@ -89,17 +91,21 @@ Nearly all of those were revenue questions. It got every MRR question right, usu
 
 Some of that is on me, because the prompt in rounds 2 through 4 says to use the layer whenever it covers the question, and that's what Luna did. The extra lines got it from 33% to 80%. But even then, a few of its answers described the new rule and gave the old number.
 
-## What this means for semantic layers
+## The shape of a data agent
 
-I think agents still need one. A page of definitions did just as well in round 1, but only while the page was perfect and the warehouse was small. Once things got messy, the layer with the wiki and SQL next to it was the only setup that got everything right.
+The agent itself was never the hard part. Mine was a prompt and a few tools, and the cheap models could write the SQL. What changed the scores was what I gave it to work with:
 
-It works because somebody already made the decisions. The agent didn't go looking for a rule about staff accounts, and it didn't check whether `mrr_by_month` followed the right rules. Nobody reading $36,493 would catch it either. With the layer it never had to.
+| What it needs | What it's for | What happened without it |
+|---|---|---|
+| A semantic layer | The numbers that have to be right | Agents missed the staff accounts rule, and Luna used `mrr_by_month` |
+| Docs and SQL | Everything nobody has modeled | Agents turned down 38 of 42 tries at them |
+| A rule for conflicts | When the layer and the docs disagree | Luna got 33%, and 80% once it had one |
 
-An old layer fails for the same reason. The decisions are still made, they're just wrong now, and the agent has been told to use them. With Luna, that took it from 91% with only the wiki down to 33%, and the number that came back looked as official as it did when it was right.
+How much does it need to know? Less than the size of a warehouse makes you think. In round 1 a single page was enough. What it can't do without is the handful of rules that apply everywhere, and those are the ones it won't go looking for. It didn't look for a rule about staff accounts, and it didn't check whether `mrr_by_month` followed the right rules. So those belong in the layer, where the agent can't miss them. The rest it can look up.
 
-So I wouldn't treat a semantic layer as a project you finish. Your agents will act on those decisions every day, and somebody has to own them.
+The catch is that the layer and the docs are now two places that say what a number means. When they stop matching, the agent has to pick one, and you may never hear about it. With Luna, adding an outdated layer took it from 91% with only the wiki down to 33%, and the number that came back looked as official as it did when it was right. So whatever you build, somebody has to own it.
 
-## What data teams should do about it
+## What to build
 
 Treat business definitions like production code, and put most of the effort into the few that are expensive to get wrong.
 
@@ -107,7 +113,7 @@ Start by cleaning up what the agent can see. If it can't see the backups, the sa
 
 Then build a small layer: the main metrics, plus the rules that apply to every number, like staff accounts. Don't try to model every question someone might ask. For the rest, let the agent read the docs, write SQL, and tell you that's what it did. That's what got the six questions the layer kept refusing from 4 out of 42 to 36 out of 36. [dbt Labs](https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026) and [Fivetran](https://www.fivetran.com/blog/what-a-dbt-project-is-worth-to-an-agent) both end up recommending something close to this, though they sell tools for it and only tested the pieces separately.
 
-Keep the layer, the docs and the data models in the same repo. The best example I've seen is [how Anthropic does it](https://claude.com/blog/how-anthropic-enables-self-service-data-analytics-with-claude). Their agent has to try the semantic layer first, and falls back to SQL and a set of reference docs. The docs are just markdown, but they sit next to the data models, and if you change a reporting model without touching the docs, a code review hook flags it. They say accuracy had slid from about 95% to 65% in a month before they started working that way. That's the real argument for putting this stuff in code. A wiki page can say the right thing, but nothing happens when it stops being right. In a repo you can change the metric and the docs in one pull request, and a check can catch it when you forget one.
+Keep the layer, the docs and the data models in the same repo. The best example I've seen is [how Anthropic does it](https://claude.com/blog/how-anthropic-enables-self-service-data-analytics-with-claude). Their agent has to try the semantic layer first, and falls back to SQL and a set of reference docs. The docs are just markdown, but they sit next to the data models, and if you change a reporting model without touching the docs, a code review hook flags it. They say accuracy had slid from about 95% to 65% in a month before they started working that way. That's the real argument for putting this stuff in code. A wiki page can say the right thing, but nothing happens when it stops being right. In a repo you can change the metric and the docs in one pull request, and a check can catch it when you forget one. For the times one slips through anyway, tell the agent which source wins.
 
 Before you trust any of it, write down a list of real questions with answers somebody has checked, and rerun it whenever a definition or a model changes. Haiku and Luna got the same prompt, the same wiki and the same outdated layer, and one caught the problem while the other mostly didn't. You only find that out by running it. Keep a list of the questions the agent can't answer too, because it tells you what to add next.
 
