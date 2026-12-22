@@ -2,7 +2,7 @@
 author = "Mark Barta"
 title = "Do Agents Still Need a Semantic Layer?"
 date = "2026-12-21"
-description = "I tested it 2,190 times. Here's where data teams should put their effort."
+description = "What 2,190 test runs say about where data teams should put their effort."
 tags = [
     "AI Engineering",
     "Data",
