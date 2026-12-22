@@ -89,14 +89,6 @@ Nearly all of those were revenue questions. It got every MRR question right, usu
 
 Some of that is on me, because the prompt in rounds 2 through 4 says to use the layer whenever it covers the question, and that's what Luna did. The extra lines got it from 33% to 80%. But even then, a few of its answers described the new rule and gave the old number.
 
-## How much should you trust this?
-
-The experiment was mine and Claude did the building. I picked the question and set the budget. When the layer started refusing things I wanted to know why, and that's what led to trying it with a knowledge base, and then to asking what happens at scale. Claude wrote the code, the fake company, the wiki and the 36 questions, and ran it all.
-
-That last part matters, because a made-up company only has the problems somebody thought to put in it. If the staff accounts rule had been on every page, the wiki would have scored better. If I'd asked more questions the layer didn't cover, the layer would have scored worse.
-
-Rounds 2 to 4 only used the two cheaper models, and only Luna got worse with more tables or trusted the old layer. In round 2 the layer's lead over the wiki was 7 points for Haiku and 10 for Luna, but that's from 36 questions, so I wouldn't lean on the exact size. The wiki and SQL got added to the layer together, so I can't tell you which one helped more. I only added tables, not rows, so this says nothing about slow or expensive queries. And round 4 only used questions where the rule had changed, so don't compare those scores with the other tables.
-
 ## What this means for semantic layers
 
 I think agents still need one, but not to explain what the metrics mean. A page of definitions did that just as well, as long as the page was perfect and the warehouse was small.
