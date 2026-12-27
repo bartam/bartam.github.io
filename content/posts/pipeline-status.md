@@ -114,4 +114,8 @@ The bigger change is in how we think about the operational side. Pipeline status
 
 An agent takes that person out of the middle. Someone asks it a question at 8am and gets an answer, whether or not anybody on the data team has seen the alert. If the agent can't see that the load failed, neither can the person reading the answer.
 
+That means the agent can't treat a production issue or an edge case like any other question, and it can't treat the two the same way either. When a load failed, the number is wrong. I'd want the agent to say so first, give the partial number only if it's labeled as partial, and not explain the drop at all, because there may not be one. When the data loaded fine but looks strange, like a store with no sales for 19 days, the number is right and the agent should report it. What it shouldn't do is guess at the reason. It should say what it can't tell from the data and who would know.
+
+Haiku mixed those two up until the columns were explained, and Luna often treated both as a normal month. I'd decide what the agent should do in each case and write it down before people start relying on it, the same way you'd have a plan for an outage. I only tested whether the agents could tell the two apart, so take the handling as advice.
+
 So pipeline status has to become data, and it needs the same care as the revenue table: someone who owns it, definitions for its columns, and tests. It also changes what counts as done. A job that finished isn't enough if the rows aren't there, and fixing a broken load includes making sure the table says so while it's broken. It's easy to treat that as housekeeping for the data team, but once agents are answering the questions, it's part of the answer.
