@@ -100,8 +100,18 @@ Start with the table. You probably have most of it already, since whatever runs 
 
 Get that count from the source system, and don't compare against a typical day instead. A store that closes also sends fewer rows than usual, so an average can't tell a real drop from a broken feed. Keep a row for every feed as well. If all your stores share one row, a single store that stops loading is easy to miss.
 
+All of this is for batch loads, which is the only kind I tested. The idea should carry over to streaming, but the columns have to change, because a stream doesn't have runs. You'd keep a row per feed per time window, say an hour, comparing the events the source produced with the ones that landed. Count unique event IDs, because a lot of streaming setups can deliver the same event twice. Instead of run status, you'd record how far behind the stream is and whether the window is closed. Streaming systems already have a version of that called a [watermark](https://docs.confluent.io/cloud/current/flink/concepts/timely-stream-processing.html), which marks the point in time up to which they expect to have seen everything. Without it, the last hour always looks a little low, and an agent could explain a drop that fills in by itself.
+
 Then write down how to read it, in the prompt or wherever your agent gets its context, and include what a zero means. Make the check a rule for every number, not only for questions about a drop. If a wrong number would be expensive, I wouldn't leave it to the prompt at all. Have the tool that returns the number return the load status with it, so the agent can't skip it. I haven't tested that version, but one of the 36 runs that had the table and the instruction still missed the problem, because it only checked the last few days.
 
 And when you test your agent, give it real drops too. A test made only of broken pipelines would have told me the plain table was perfect, and I'd have shipped something that explained away a closed store.
 
 This was 480 runs on made-up data with two inexpensive models, and it cost a little over $2. Haiku did the grading, and Claude went back over the close calls. Each count above is small, so don't read much into a difference of one or two. You can run the same thing on your own data: copy a month, delete a week of orders from one copy, and ask your agent what happened.
+
+## Operations is part of the answer now
+
+The bigger change is in how we think about the operational side. Pipeline status has mostly been something for the people who run the pipelines. A job fails, somebody on the data team gets an alert, and if the numbers are going to be off they tell people not to use the dashboard yet. A lot of that depends on a person knowing something and passing it on.
+
+An agent takes that person out of the middle. Someone asks it a question at 8am and gets an answer, whether or not anybody on the data team has seen the alert. If the agent can't see that the load failed, neither can the person reading the answer.
+
+So pipeline status has to become data, and it needs the same care as the revenue table: someone who owns it, definitions for its columns, and tests. It also changes what counts as done. A job that finished isn't enough if the rows aren't there, and fixing a broken load includes making sure the table says so while it's broken. It's easy to treat that as housekeeping for the data team, but once agents are answering the questions, it's part of the answer.
