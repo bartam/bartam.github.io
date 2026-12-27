@@ -1,0 +1,97 @@
++++
+author = "Mark Barta"
+title = "Did Revenue Drop, or Did the Pipeline Break?"
+date = "2026-12-26"
+description = "A data agent will explain a drop that never happened. One table fixes most of that, if you tell the agent how to read it."
+tags = [
+    "AI Engineering",
+    "Data",
+    "Data Quality",
+]
+categories = []
+draft = false
++++
+
+We ran into a problem with data agents that better definitions don't fix. You ask why revenue fell, and the agent comes back with a store, a product category and a dollar amount for each. It reads like a good answer. But if the real reason is that some orders never loaded, there was no drop to explain, and the agent may not mention that.
+
+An experienced analyst asks whether the data loaded before they explain anything. To get an agent to do the same, you could make it aware of your infrastructure: the jobs, the schedules, the logs. That's a lot to teach something that only needs to know one thing. I think the better approach is a table of pipeline runs that it can query like any other table, so I tested that.
+
+## Three drops, each with a fake twin
+
+I used the same made-up coffee retailer as in [my last post](/posts/semantic-layer/), with new copies of its data. In every copy, net revenue falls between 11% and 16% from May to June. What changes is the reason.
+
+| It really happened | The pipeline broke |
+|---|---|
+| The Pearl St store closed on June 12 | Pearl St's orders stopped loading on June 12 |
+| Checkout was down for a week, so the web shop took no orders | A week of web shop orders didn't load |
+| Customers were refunded about twice as much | June's refunds were loaded twice |
+
+For the first two pairs the revenue numbers are identical, so a dashboard would look the same either way. The pipeline status table has one row per feed per day: whether the run succeeded, when it loaded, how many rows the source system had, and how many made it into the warehouse. In two of the three broken copies the job still says "success", and only the row counts are off.
+
+Then I asked Haiku 5.5 and GPT-6 Luna, "Why did net revenue fall in June 2026 compared with May 2026?" They got it with and without the table, and with and without one extra line in the prompt telling them to check that the data loaded completely before reporting or explaining a number.
+
+## The table works, and then it works too well
+
+Here's how often each one told me the data was broken when it was. A maybe doesn't count.
+
+| Caught the broken pipeline, out of 15 | Haiku 5.5 | GPT-6 Luna |
+|---|---|---|
+| No table | 8 | 0 |
+| No table, told to check | 10 | 4 |
+| Table | 15 | 8 |
+| Table, told to check | 15 | 15 |
+
+Without the table, Luna explained the fake drops as if they were real. When web orders were missing it told me online sales were down and that grinders had the biggest decrease. Telling it to check didn't help much, because it checked the wrong things. It looked for duplicate IDs and made sure there were orders on June 30. In one run it noticed 12 refunds that pointed to orders that didn't exist, and still told me the orders were "complete through June 30". They were refunds on the orders that never loaded.
+
+Haiku was better at this on its own. It found the doubled refunds every time, and it usually worked out the missing web orders from web sessions that pointed to them. When Pearl St went quiet it said it couldn't tell whether the store had closed or the feed had broken, which is fair. The only clue it had was a dozen refunds pointing at orders that weren't there.
+
+With the table and the instruction, both of them caught all 15. If I'd only tested broken pipelines, I would have stopped there. But the other half of the runs had real drops, and there Haiku started doing this:
+
+| Blamed the data for a real drop, out of 15 | Haiku 5.5 | GPT-6 Luna |
+|---|---|---|
+| No table | 0 | 0 |
+| No table, told to check | 2 | 0 |
+| Table | 8 | 0 |
+| Table, told to check | 9 | 0 |
+
+When Pearl St really closed, the table showed zero rows in the source and zero rows loaded, which is what a closed store looks like. Haiku saw a feed that reported success with no rows, decided it had failed silently, and told me "The main cause is a data gap, not a real sales drop." In one run it recommended fixing the feed and reloading the missing days. There was nothing to reload.
+
+That might be the worse mistake. A fake drop gets you a meeting about grinder sales. Here a store has closed, or checkout has been down for a week, and the agent is telling you the business is fine.
+
+## Tell it what the columns mean
+
+The table was right the whole time. I just hadn't said how to read it, and `rows_in_source = 0` can look like a failure if you don't know where the number comes from. So I added this to the prompt, kept the instruction to check, and ran it again:
+
+> ops.pipeline_status has one row per feed per day. rows_in_source is counted in the source system itself, so 0 means the source recorded no activity that day, not that a load was missed. A load is incomplete or duplicated when rows_loaded differs from rows_in_source. run_status only says whether the job finished.
+
+Haiku went from blaming the data 9 times to zero, and both models still caught all 15 broken pipelines. On Pearl St, Haiku now said the load was complete, that it couldn't tell why the store had stopped selling, and that someone should ask the store. That's the answer I'd want from an analyst too.
+
+It's the same thing I found with the semantic layer. The model could do the work, and what it was missing was a few sentences that somebody on the data team knows and never wrote down.
+
+## It won't look unless you tell it to
+
+"Why did revenue fall" at least hints that something is off. Most questions don't. So I also asked, "What was net revenue in June 2026?" on the same data, and counted how often the answer mentioned the problem.
+
+| Mentioned the broken pipeline, out of 9 | Haiku 5.5 | GPT-6 Luna |
+|---|---|---|
+| No table | 2 | 0 |
+| No table, told to check | 4 | 3 |
+| Table | 2 | 0 |
+| Table, told to check | 8 | 9 |
+| Table, told to check, columns explained | 9 | 9 |
+
+Having the table made no difference here until the prompt told them to check. Luna never opened it once in 18 tries. Haiku opened it in 5, and even then it didn't flag the actual problem. Mostly they added up what was there and gave me a number that was as much as $20,000 short.
+
+This is the one I'd worry about most, because nobody follows up on a number that looks normal.
+
+## What to build
+
+Start with the table. You probably have most of it already, since whatever runs your pipelines keeps a record of each run and when it finished. What's usually missing is the row count from the source, and that's the column to spend time on. Run status would have missed two of my three failures.
+
+Get that count from the source system, and don't compare against a typical day instead. A store that closes also sends fewer rows than usual, so an average can't tell a real drop from a broken feed. Keep a row for every feed as well. If all your stores share one row, a single store that stops loading is easy to miss.
+
+Then write down how to read it, in the prompt or wherever your agent gets its context, and include what a zero means. Make the check a rule for every number, not only for questions about a drop. If a wrong number would be expensive, I wouldn't leave it to the prompt at all. Have the tool that returns the number return the load status with it, so the agent can't skip it. I haven't tested that version, but one of the 36 runs that had the table and the instruction still missed the problem, because it only checked the last few days.
+
+And when you test your agent, give it real drops too. A test made only of broken pipelines would have told me the plain table was perfect, and I'd have shipped something that explained away a closed store.
+
+This was 480 runs on made-up data with two inexpensive models, and it cost a little over $2. Haiku did the grading, and Claude went back over the close calls. Each count above is small, so don't read much into a difference of one or two. You can run the same thing on your own data: copy a month, delete a week of orders from one copy, and ask your agent what happened.
