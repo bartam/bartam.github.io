@@ -14,7 +14,17 @@ draft = false
 
 We ran into a problem with data agents that better definitions don't fix. You ask why revenue fell, and the agent comes back with a store, a product category and a dollar amount for each. It reads like a good answer. But if the real reason is that some orders never loaded, there was no drop to explain, and the agent may not mention that.
 
-An experienced analyst asks whether the data loaded before they explain anything. To get an agent to do the same, you could make it aware of your infrastructure: the jobs, the schedules, the logs. That's a lot to teach something that only needs to know one thing. I think the better approach is a table of pipeline runs that it can query like any other table, so I tested that.
+An experienced analyst asks whether the data loaded before they explain anything. We wanted the agent to do the same.
+
+## The first idea: teach it the infrastructure
+
+The initial idea was to make the data agent more aware of the infrastructure. Give it access to the scheduler, the job logs and the alerts, and tell it which jobs feed which tables. Then when a number looks off, it can go and look, the way a data engineer would. The appeal is that it could find out why something broke, as well as that it did.
+
+The more I thought about it, the less it fit the job. To answer a question about June revenue, the agent would have to work out which jobs feed the orders table, find their runs for the right days, and make sense of retries and backfills, all before it got to the question. It would also need access to systems that somebody asking about revenue has no reason to touch. And at the end of that, a log mostly tells you whether a job finished. A job can finish and still load nothing, or load everything twice.
+
+What the agent needs to know is much smaller: is the data behind this number all there? You can answer that ahead of time and put it in a table of pipeline runs, next to the business tables. The agent already knows how to query a table. If its job were fixing pipelines, I'd give it the logs. For answering questions, I think the table is the better approach.
+
+I didn't test the two against each other. What I tested is whether the table is enough.
 
 ## Three drops, each with a fake twin
 
@@ -66,7 +76,7 @@ The table was right the whole time. I just hadn't said how to read it, and `rows
 
 Haiku went from blaming the data 9 times to zero, and both models still caught all 15 broken pipelines. On Pearl St, Haiku now said the load was complete, that it couldn't tell why the store had stopped selling, and that someone should ask the store. That's the answer I'd want from an analyst too.
 
-It's the same thing I found with the semantic layer. The model could do the work, and what it was missing was a few sentences that somebody on the data team knows and never wrote down.
+It's the same thing I found with the semantic layer. The model could do the work, and what it was missing was a few sentences that somebody on the data team knows and never wrote down. It also makes me more comfortable with skipping the infrastructure idea. If a table with seven columns needed explaining, I'd expect a scheduler and its logs to need a lot more of it.
 
 ## It won't look unless you tell it to
 
