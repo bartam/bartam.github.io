@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 712 1026" role="img" aria-labelledby="ti de" font-family="'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif">
+<title id="ti">How a team working with agents is set up</title>
+<desc id="de">Engineers decide what to build. Instructions and skills guide several agents, each in its own local environment. Each agent opens a pull request with proof. A preview environment and end-to-end tests check it, and failures go back to the agent. People review by risk, then it goes to production. A regression that gets through becomes a new test.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#15161a"/></marker><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1c2bd9"/></marker></defs>
+<rect width="712" height="1026" fill="#fff"/>
+<rect x="20" y="16" width="18" height="18" fill="#ffdf4a" stroke="#ffdf4a" stroke-width="2"/>
+<text x="46" y="31" font-size="16" font-weight="400" fill="#15161a" text-anchor="start">People</text>
+<rect x="120" y="16" width="18" height="18" fill="#1c2bd9" stroke="#1c2bd9" stroke-width="2"/>
+<text x="146" y="31" font-size="16" font-weight="400" fill="#15161a" text-anchor="start">Agents</text>
+<rect x="224" y="16" width="18" height="18" fill="#eef0ff" stroke="#1c2bd9" stroke-width="2"/>
+<text x="250" y="31" font-size="16" font-weight="400" fill="#15161a" text-anchor="start">Environments and checks</text>
+<rect x="20" y="56" width="536" height="86" fill="#ffdf4a" stroke="none" stroke-width="2"/>
+<text x="38" y="90" font-size="21" font-weight="700" fill="#15161a" text-anchor="start">Engineers decide what to build</text>
+<text x="38" y="119" font-size="16" font-weight="400" fill="#15161a" text-anchor="start">They argue with the plan before any code is written.</text>
+<path d="M288.0 142V168" fill="none" stroke="#15161a" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="20" y="170" width="536" height="86" fill="#eef0ff" stroke="#1c2bd9" stroke-width="2"/>
+<text x="38" y="204" font-size="21" font-weight="700" fill="#15161a" text-anchor="start">Instructions and skills</text>
+<text x="38" y="233" font-size="16" font-weight="400" fill="#15161a" text-anchor="start">How to run the app, and the rules the agent can't see.</text>
+<path d="M288.0 256V282" fill="none" stroke="#15161a" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="20" y="284" width="536" height="262" fill="#eef0ff" stroke="#1c2bd9" stroke-width="2"/>
+<text x="38" y="318" font-size="21" font-weight="700" fill="#15161a" text-anchor="start">Local environments, one per agent</text>
+<rect x="38" y="336" width="160" height="136" fill="#fff" stroke="#1c2bd9" stroke-width="2"/>
+<rect x="38" y="336" width="160" height="38" fill="#1c2bd9" stroke="none" stroke-width="2"/>
+<text x="118" y="361" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">Agent 1</text>
+<text x="118" y="398" font-size="16" font-weight="400" fill="#15161a" text-anchor="middle">Its own app</text>
+<text x="118" y="423" font-size="16" font-weight="400" fill="#15161a" text-anchor="middle">Its own ports</text>
+<text x="118" y="448" font-size="16" font-weight="400" fill="#15161a" text-anchor="middle">Its own data</text>
+<rect x="208" y="336" width="160" height="136" fill="#fff" stroke="#1c2bd9" stroke-width="2"/>
+<rect x="208" y="336" width="160" height="38" fill="#1c2bd9" stroke="none" stroke-width="2"/>
+<text x="288" y="361" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">Agent 2</text>
+<text x="288" y="398" font-size="16" font-weight="400" fill="#15161a" text-anchor="middle">Its own app</text>
+<text x="288" y="423" font-size="16" font-weight="400" fill="#15161a" text-anchor="middle">Its own ports</text>
+<text x="288" y="448" font-size="16" font-weight="400" fill="#15161a" text-anchor="middle">Its own data</text>
+<rect x="378" y="336" width="160" height="136" fill="#fff" stroke="#1c2bd9" stroke-width="2"/>
+<rect x="378" y="336" width="160" height="38" fill="#1c2bd9" stroke="none" stroke-width="2"/>
+<text x="458" y="361" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">Agent 3</text>
+<text x="458" y="398" font-size="16" font-weight="400" fill="#15161a" text-anchor="middle">Its own app</text>
+<text x="458" y="423" font-size="16" font-weight="400" fill="#15161a" text-anchor="middle">Its own ports</text>
+<text x="458" y="448" font-size="16" font-weight="400" fill="#15161a" text-anchor="middle">Its own data</text>
+<text x="38" y="499" font-size="16" font-weight="400" fill="#15161a" text-anchor="start">Each agent starts the app, clicks through its change</text>
+<text x="38" y="523" font-size="16" font-weight="400" fill="#15161a" text-anchor="start">and runs the quick tests before it says it's done.</text>
+<path d="M288.0 546V572" fill="none" stroke="#15161a" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="20" y="574" width="536" height="62" fill="#1c2bd9" stroke="none" stroke-width="2"/>
+<text x="38" y="613" font-size="21" font-weight="700" fill="#fff" text-anchor="start">Pull request, with proof it ran</text>
+<path d="M288.0 636V662" fill="none" stroke="#15161a" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="20" y="664" width="536" height="112" fill="#eef0ff" stroke="#1c2bd9" stroke-width="2"/>
+<text x="38" y="698" font-size="21" font-weight="700" fill="#15161a" text-anchor="start">Preview environment + end-to-end tests</text>
+<text x="38" y="727" font-size="16" font-weight="400" fill="#15161a" text-anchor="start">A running copy of this one change, with a link.</text>
+<text x="38" y="753" font-size="16" font-weight="400" fill="#15161a" text-anchor="start">The tests check signup, login and payment every time.</text>
+<path d="M288.0 776V802" fill="none" stroke="#15161a" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="20" y="804" width="536" height="112" fill="#ffdf4a" stroke="none" stroke-width="2"/>
+<text x="38" y="838" font-size="21" font-weight="700" fill="#15161a" text-anchor="start">Review by risk</text>
+<text x="38" y="867" font-size="16" font-weight="400" fill="#15161a" text-anchor="start">Low risk: a light review.</text>
+<text x="38" y="893" font-size="16" font-weight="400" fill="#15161a" text-anchor="start">High risk: a careful review by someone who knows the code.</text>
+<path d="M288.0 916V942" fill="none" stroke="#15161a" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="20" y="944" width="536" height="62" fill="#15161a" stroke="none" stroke-width="2"/>
+<text x="38" y="983" font-size="21" font-weight="700" fill="#fff" text-anchor="start">Production</text>
+<path d="M556 698H586V404H562" fill="none" stroke="#1c2bd9" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#b)"/>
+<text x="598" y="516" font-size="16" font-weight="700" fill="#1c2bd9" text-anchor="start">Something</text>
+<text x="598" y="537" font-size="16" font-weight="700" fill="#1c2bd9" text-anchor="start">broke? Back</text>
+<text x="598" y="558" font-size="16" font-weight="700" fill="#1c2bd9" text-anchor="start">to the agent.</text>
+<path d="M556 975H586V748H562" fill="none" stroke="#1c2bd9" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#b)"/>
+<text x="598" y="836" font-size="16" font-weight="700" fill="#1c2bd9" text-anchor="start">A bug got</text>
+<text x="598" y="857" font-size="16" font-weight="700" fill="#1c2bd9" text-anchor="start">through?</text>
+<text x="598" y="878" font-size="16" font-weight="700" fill="#1c2bd9" text-anchor="start">Add a test.</text>
+</svg>
