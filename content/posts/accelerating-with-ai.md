@@ -23,6 +23,10 @@ I think both can be true. AI makes writing code faster, and then you find out wh
 
 For a lot of teams I suspect the answer is no. The agent can edit files and maybe run the unit tests, and everything after that is up to a person. Your engineers were already busy, and now they have several times as much code to check. If that's where you are, they aren't using AI wrong. They're missing something that only gets built if you make room for it.
 
+This is the setup I have in mind, and the rest of this post goes through the pieces.
+
+![Diagram of a team working with agents. Engineers decide what to build, instructions and skills guide the agents, each agent works in its own local environment and opens a pull request with proof. A preview environment and end-to-end tests check it, people review by risk, and it goes to production. Failures go back to the agent, and a bug that gets through becomes a new test.](/img/ai-team-setup.svg)
+
 ## Start with a local environment
 
 An agent that can't run your app is guessing. It reads the code, writes something that looks right, and says it's done. Your engineer pulls the branch, starts everything up, clicks the button, and it doesn't work. Then they paste the error back in, and they do that all afternoon. You're paying for an agent, and a senior engineer is doing its testing.
